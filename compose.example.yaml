@@ -1,0 +1,33 @@
+# 在项目根目录准备 config.json 和 .env 后，可直接使用本样例。
+# docker compose -f compose.example.yaml up -d --build
+services:
+  viewer:
+    build:
+      context: .
+    restart: unless-stopped
+    ports:
+      # 默认只开放给宿主机。内网部署时，在 .env 设置 VIEWER_BIND_IP 为宿主机的内网 IP。
+      - "${VIEWER_BIND_IP:-127.0.0.1}:${VIEWER_PORT:-8080}:8080"
+    env_file:
+      # 配置文件中的 token_env 应对应此文件里的只读 Repo-Token 变量。
+      - ./.env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      VIEWER_CONFIG: /config/repositories.json
+    volumes:
+      - type: bind
+        source: ./config.json
+        target: /config/repositories.json
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));"
+      interval: 30s
+      timeout: 5s
+      retries: 3
