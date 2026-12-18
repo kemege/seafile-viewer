@@ -1,0 +1,15 @@
+{
+  "repositories": [
+    {
+      "id": "lab-a",
+      "name": "实验仓库 A",
+      "base_url": "https://seafile.example.com",
+      "token_env": "SEAFILE_REPO_A_TOKEN",
+      "root_path": "/",
+      "refresh_interval": 30,
+      "enabled": true,
+      "auth_scheme": "Bearer",
+      "download_origins": []
+    }
+  ]
+}

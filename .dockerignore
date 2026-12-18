@@ -1,0 +1,8 @@
+node_modules
+public/vendor
+.env*
+.dev.vars*
+config.json
+.git
+.wrangler
+test

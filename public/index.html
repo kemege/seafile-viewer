@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实验数据查看器</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>实验数据查看器</h1>
+    <label for="repository">仓库</label>
+    <select id="repository" disabled><option>正在读取配置…</option></select>
+  </header>
+  <main class="workspace">
+    <aside class="folders" aria-label="文件夹">
+      <h2>文件夹</h2>
+      <nav id="tree" aria-label="目录树"></nav>
+    </aside>
+    <section class="directory" aria-label="文件列表">
+      <div class="pane-header">
+        <nav id="breadcrumbs" aria-label="当前路径"></nav>
+        <div class="directory-status">
+          <span id="status" role="status">正在读取仓库配置…</span>
+          <button id="refresh" type="button" disabled>刷新</button>
+        </div>
+      </div>
+      <ul id="entries" class="entries"></ul>
+    </section>
+    <section class="viewer" id="viewer" aria-label="文件预览">
+      <div class="pane-header viewer-header">
+        <div class="file-heading">
+          <h2 id="file-title">文件预览</h2>
+          <span id="file-meta"></span>
+        </div>
+        <div class="viewer-actions">
+          <button id="download" type="button" hidden>下载原件</button>
+          <button id="expand" type="button" aria-pressed="false">展开预览</button>
+        </div>
+        <nav id="modes" aria-label="查看方式"></nav>
+      </div>
+      <div id="update" class="update" role="status" hidden></div>
+      <div id="preview" class="preview"><p class="empty">选择文件开始预览。</p></div>
+    </section>
+  </main>
+  <footer id="compare-bar" class="compare-bar" hidden>
+    <strong id="compare-count">对比篮</strong>
+    <ul id="compare-files"></ul>
+    <button id="clear-compare" type="button">清空对比篮</button>
+  </footer>
+</body>
+</html>
