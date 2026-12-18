@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { Readable, Transform } from 'node:stream';
@@ -281,11 +282,21 @@ export function createViewer(repositories, reportFailure = logFailure) {
 }
 
 async function main() {
-  const repositories = await loadConfig(process.env.VIEWER_CONFIG ?? 'config.json');
-  const server = createViewer(repositories);
+  const configFile = process.env.VIEWER_CONFIG ?? 'config.json';
+  let repositories;
+  try {
+    repositories = await loadConfig(configFile);
+  } catch (error) {
+    throw new Error(`读取配置 ${configFile} 失败：${error.message}`);
+  }
   const host = process.env.HOST ?? '127.0.0.1';
   const port = Number(process.env.PORT ?? 8080);
-  server.listen(port, host, () => console.log(`Seafile Viewer listening on http://${host}:${port}`));
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error('PORT 必须是 0 到 65535 之间的整数。');
+  }
+  const server = createViewer(repositories);
+  await once(server.listen(port, host), 'listening');
+  console.log(`Seafile Viewer listening on http://${host}:${server.address().port}`);
   const pending = [...repositories.values()];
   const workers = Array.from({ length: Math.min(4, pending.length) }, async () => {
     while (pending.length) {
@@ -293,12 +304,17 @@ async function main() {
       await checkRepository(repo, (error) => logFailure('repository_check_failed', { repoId: repo.id }, error));
     }
   });
-  await Promise.all(workers);
+  try {
+    await Promise.all(workers);
+  } catch (error) {
+    server.close();
+    throw error;
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch(() => {
-    console.error('启动失败。请检查 config.json 或 VIEWER_CONFIG、仓库配置和监听地址。');
+  main().catch((error) => {
+    console.error(`启动失败：${error.message}`);
     process.exitCode = 1;
   });
 }
