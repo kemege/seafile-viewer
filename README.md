@@ -16,7 +16,7 @@
 2. 将 `.env.example` 复制为 `.env`，为每个已启用仓库填入只读 Repo-Token。也可以从系统环境直接注入。
 3. 执行 `npm ci` 和 `npm start`，打开服务输出的地址。默认地址为 `http://127.0.0.1:8080`。运行 `npm test` 可验证配置、接口和数据解析。
 
-用 `VIEWER_CONFIG` 指定其它配置文件路径。 `HOST` 和 `PORT` 控制监听地址和端口。 `download_origins` 接受服务端允许访问的额外文件服务 Origin，Seafile 自身的 Origin 自动加入。非回环仓库和文件服务需使用 HTTPS。
+用 `VIEWER_CONFIG` 指定其它配置文件路径。 `HOST` 和 `PORT` 控制监听地址和端口。仓库的 `base_url` 和额外的文件服务 `download_origins` 均支持 HTTP 和 HTTPS，Seafile 自身的 Origin 自动加入。选择 HTTP 时，Repo-Token 会在查看器与 Seafile 之间明文传输。
 
 ## Docker Compose
 

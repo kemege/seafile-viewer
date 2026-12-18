@@ -9,14 +9,13 @@ export function repositoryPath(value) {
 }
 
 function address(value, originOnly = false) {
-  if (typeof value !== 'string') throw new Error('缺少 HTTPS 地址。');
+  if (typeof value !== 'string') throw new Error('缺少 HTTP 或 HTTPS 地址。');
   let url;
   try { url = new URL(value); }
   catch { throw new Error('地址不是有效的 URL。'); }
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  if (!(url.protocol === 'https:' || (local && url.protocol === 'http:')) ||
+  if (!['http:', 'https:'].includes(url.protocol) ||
       url.username || url.password || url.search || url.hash || (originOnly && url.pathname !== '/')) {
-    throw new Error('仓库地址须为有效 HTTPS URL。');
+    throw new Error('须填写有效的 HTTP 或 HTTPS 地址。');
   }
   return url;
 }
